@@ -20,7 +20,19 @@ jobs:
           npx cap init "Labirin Hantu" com.labirinhantu.game --web-dir www
           npx cap add android
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#android:name=".MainActivity"#android:name=".MainActivity" android:screenOrientation="sensorLandscape"#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
+      - name: Ganti ikon
+        run: |
+          which convert || sudo apt-get install -y imagemagick
+          R=android/app/src/main/res
+          rm -f $R/mipmap-anydpi-v26/*.xml
+          for p in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${p%%:*}; s=${p##*:}
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              convert icon.png -resize ${s}x${s} $R/mipmap-$d/$n.png
+            done
+          done
       - name: Build
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
